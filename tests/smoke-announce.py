@@ -120,6 +120,18 @@ for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
     check(f"G7 {platform} receives the character-counting convention",
           "标点、数字和英文字母各计1字，字段名不计" in summary)
 
+# I. Changes after design route by what they touch, not back to the earliest step.
+for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
+    check(f"I1 {platform} defines the rollback term",
+          "|回退|改需求回设计重走；改我定的技术或高风险改动报我拍板；其余从实现与重构重走|" in output)
+    check(f"I2 {platform} labels who decided each technical choice", "技术选择标我定或你定" in output)
+    adversary = re.search(r"4\.3\.1(.*?)4\.3\.7", output, re.S)
+    adversary = adversary.group(1) if adversary else ""
+    check(f"I3 {platform} design adversary checks direction and scope only",
+          "只查方向、范围。" in adversary and "方案——" not in adversary and "方向/范围/方案" not in adversary)
+    check(f"I4 {platform} routes doc conflicts and post-PR edits through rollback",
+          "需改实现按回退处理" in output and "PR后修改按回退处理" in output and "受影响最早步骤" not in output)
+
 # H. An unavailable temporary directory must fail the size gate.
 with tempfile.TemporaryDirectory() as size_fixture:
     unavailable = os.path.join(size_fixture, "missing")
