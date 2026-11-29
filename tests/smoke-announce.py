@@ -132,12 +132,18 @@ for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
     check(f"I4 {platform} routes doc conflicts and post-PR edits through rollback",
           "需改实现按回退处理" in output and "PR后修改按回退处理" in output and "受影响最早步骤" not in output)
 
-# H. An unavailable temporary directory must fail the size gate.
+# H. A temporary file that cannot be created must fail the size gate.
+# macOS mktemp prefers _CS_DARWIN_USER_TEMP_DIR over TMPDIR, so a failing mktemp
+# on PATH is the condition that holds on both macOS and Linux.
 with tempfile.TemporaryDirectory() as size_fixture:
-    unavailable = os.path.join(size_fixture, "missing")
+    failing_mktemp = os.path.join(size_fixture, "mktemp")
+    with open(failing_mktemp, "w") as stub:
+        stub.write("#!/bin/sh\nexit 1\n")
+    os.chmod(failing_mktemp, 0o755)
     size = subprocess.run(["bash", os.path.join(ROOT, "tests", "check-size.sh")],
                           capture_output=True, text=True, timeout=30,
-                          env={**os.environ, "TMPDIR": unavailable, "PLUGIN_DATA": ""})
+                          env={**os.environ, "PATH": size_fixture + os.pathsep + os.environ["PATH"],
+                               "PLUGIN_DATA": ""})
     check("H1 size gate fails when temporary output cannot be created",
           size.returncode != 0 and "✅" not in size.stdout,
           f"rc={size.returncode} output={size.stdout!r} error={size.stderr!r}")
