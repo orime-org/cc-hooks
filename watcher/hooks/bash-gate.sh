@@ -2,6 +2,7 @@
 # PreToolUse[Bash] 拦截器：把协作规范两条从文字约束变成工具层面拦截。
 #   4.1.3  不得在主分支 commit
 #   4.7.7  commit 标题格式（type: summary、summary ≤72 字符、无句号结尾）、禁 Co-Authored-By
+# 4.1.3 和标题格式写在 watcher/skills/coding/SKILL.md，禁署名写在 announce-intent.sh。
 #
 # 4.1.3 的真相来自 git，命令文本改不了它。
 # 4.7.7 的真相来自命令文本，所以覆盖有边界：message 走 -F、heredoc、命令替换或

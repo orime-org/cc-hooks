@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PLUGIN = os.path.join(ROOT, "watcher")
 SKILLS = os.path.join(PLUGIN, "skills")
 SECTION_HEADING = "## 平台对照"
-SKILL_NAMES = ("watcher", "playbook", "visual-adversary", "watcher-on", "watcher-off", "watcher-configure")
+SKILL_NAMES = ("watcher", "coding", "playbook", "visual-adversary", "watcher-on", "watcher-off", "watcher-configure")
 SWITCHES = ("watcher-on", "watcher-off", "watcher-configure")
 
 failures = []
@@ -104,7 +104,7 @@ with open(os.path.join(PLUGIN, "hooks", "hooks.json")) as f:
 
 # D. Switch commands live as skills
 check("D1 commands/ is gone", not os.path.exists(os.path.join(PLUGIN, "commands")))
-for name in SWITCHES:
+for name in SKILL_NAMES:
     path = os.path.join(SKILLS, name, "SKILL.md")
     text = open(path).read() if os.path.isfile(path) else ""
     fm = frontmatter(text)
@@ -112,6 +112,7 @@ for name in SWITCHES:
     check(f"D3 {name} frontmatter name matches its dir", re.search(rf"^name: {name}$", fm, re.M) is not None, fm[:80])
     check(f"D4 {name} has a description", re.search(r"^description: \S", fm, re.M) is not None, fm[:80])
     check(f"D5 {name} drops `command: true`", "command: true" not in fm)
+    check(f"D14 {name} can be loaded by the model", "disable-model-invocation: true" not in fm)
 
 configure = os.path.join(SKILLS, "watcher-configure", "SKILL.md")
 text = open(configure).read() if os.path.isfile(configure) else ""
@@ -152,7 +153,7 @@ present = [s for s in sections.values() if s]
 check("E3 the platform section is identical in every SKILL.md", len(set(present)) == 1, f"{len(set(present))} variants")
 if present:
     for wanted in ("exec_command", "apply_patch", "spawn_agent", "wait", "gh pr checks", "mergeStateStatus",
-                   "$watcher:", "AGENTS.md", "${CLAUDE_SKILL_DIR}", "联网搜索", "Claude Code"):
+                   "$watcher:", "AGENTS.md", "update_plan", "${CLAUDE_SKILL_DIR}", "联网搜索", "Claude Code"):
         check(f"E4 platform section maps {wanted!r}", wanted in present[0])
 
 # F. Direct edits outside the section
@@ -161,6 +162,18 @@ check("F1 watcher/SKILL.md no longer says 调用 Skill 工具", "调用 Skill �
 check("F2 watcher/SKILL.md no longer says CC 会话", "CC 会话" not in watcher_md)
 playbook_md = open(os.path.join(SKILLS, "playbook", "SKILL.md")).read()
 rule_line = next((l for l in playbook_md.splitlines() if l.startswith("只写流程和决策逻辑")), "")
+for name in ("playbook", "visual-adversary"):
+    check(f"F4 {name} says where the cited rules live",
+          "`/watcher:coding`" in open(os.path.join(SKILLS, name, "SKILL.md")).read())
+style = open(os.path.join(PLUGIN, "output-styles", "chinese-engineering.md")).read()
+check("F5 the output style serves both development and learning",
+      "做开发时尽快做完，学习时讲明白。" in style and "- 做开发时少讲概念，学习时把概念讲清楚。" in style
+      and "你的目标是帮用户快速把开发做完。" not in style)
+playbook_fm = frontmatter(open(os.path.join(SKILLS, "playbook", "SKILL.md")).read())
+general, _, project_only = playbook_fm.partition("只在开发或修改项目时：")
+check("F6 playbook keeps workflow steps to project work",
+      all(w in project_only and w not in general for w in ("对抗", "定类", "同步文档", "commit"))
+      and all(w in general for w in ("调研与选型", "拍板", "清进程", "整理类待办被提醒满 3 轮")))
 check("F3 playbook names Codex rule files and tools", "Codex" in rule_line, rule_line[:120])
 
 if failures:

@@ -136,7 +136,7 @@ exit 0
 
 | 项 | 为什么 |
 |---|---|
-| `rules/base.md`、`rules/coding.md` | announce hook 每轮注入完整规范 8492 字符，第 1 到 4 章全在上下文里，副本会与权威源漂移（3.1.6 不留会漂移的重复实现） |
+| `rules/base.md`、`rules/coding.md` | 规则真源是 `announce-intent.sh` 和 `watcher/skills/coding/SKILL.md`，再放一份副本会与真源漂移（3.1.6 不留会漂移的重复实现） |
 | `require-coding-rules.sh`、`mark-rules-read.sh` | 存在目的是强制 Read `coding.md`，该文件已不做 |
 | AskUserQuestion 拦截 | 规范 2.3.6 已明写不用该工具，实际未发生违反；且用户级 `settings.json` 里 multi-cc-im 已挂了同一个 matcher，再挂一条行为未验 |
 | `includeCoAuthoredBy` 写入 | 插件机制不支持；已单独在本机 `~/.claude/settings.json` 配置 |

@@ -19,6 +19,7 @@ description: >
 | Read、Edit、Write、Bash 工具 | 用 `exec_command` 读文件和跑命令，用 `apply_patch` 改文件 |
 | WebSearch、WebFetch | 联网搜索 |
 | workflow | 用 `spawn_agent` 派子代理；判对抗是否跑成，看每个子代理的 `wait` 结果都是 completed、没有报错（对应 `agents_error`、`agents_done`、`agent_count`） |
+| TaskCreate/TaskUpdate | `update_plan` |
 | Monitor | 用 `gh pr checks <N> --watch` 盯 CI，用 `gh pr view <N> --json state,mergeStateStatus,reviewDecision` 看合并和 review |
 | `/watcher:xxx`、`/watcher` | `$watcher:xxx`、`$watcher:watcher` |
 | `CLAUDE.md` | `AGENTS.md` |
@@ -91,7 +92,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/extract-tokens.js" . > <工作目录>/tokens.j
 | 底线节 | 底线类 | `问题｜标准｜实测值｜彻底方案及方案依据` |
 | 建议节 | 建议类 | `处境｜现在什么效果｜另一种做法什么效果｜代价｜方向` |
 
-方案依据按协作规范 1.2 的定义三选一；标成纯内部的，在底线节表后单列一节强调。
+方案依据按协作规范 1.2（在 `/watcher:coding` 里）的定义三选一；标成纯内部的，在底线节表后单列一节强调。
 
 建议节只描述差异并给方向，不判对错。
 

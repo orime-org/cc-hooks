@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that the actual prompt hook reserves PR merging for the user."""
+"""Verify that the prompt hook and the coding skill reserve PR merging for the user."""
 
 import json
 import os
@@ -11,6 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = Path(os.environ.get("ANNOUNCE_HOOK", ROOT / "watcher/hooks/announce-intent.sh"))
+CODING_SKILL = ROOT / "watcher/skills/coding/SKILL.md"
 
 
 class PrMergePolicyTests(unittest.TestCase):
@@ -34,10 +35,9 @@ class PrMergePolicyTests(unittest.TestCase):
                 self.assertIn("你无权合并或启用自动合并", output)
 
     def test_workflow_waits_for_the_user_to_merge(self):
-        for platform, output in self.outputs.items():
-            with self.subTest(platform=platform):
-                self.assertIn("等用户合并", output)
-                self.assertNotIn("跟踪CI/review/合并", output)
+        workflow = CODING_SKILL.read_text()
+        self.assertIn("等用户合并", workflow)
+        self.assertNotIn("跟踪CI/review/合并", workflow)
 
 
 if __name__ == "__main__":

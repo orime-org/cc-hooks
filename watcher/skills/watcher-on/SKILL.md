@@ -15,6 +15,7 @@ description: 重新开启当前项目每轮收尾自动跑的 watcher 审计（�
 | Read、Edit、Write、Bash 工具 | 用 `exec_command` 读文件和跑命令，用 `apply_patch` 改文件 |
 | WebSearch、WebFetch | 联网搜索 |
 | workflow | 用 `spawn_agent` 派子代理；判对抗是否跑成，看每个子代理的 `wait` 结果都是 completed、没有报错（对应 `agents_error`、`agents_done`、`agent_count`） |
+| TaskCreate/TaskUpdate | `update_plan` |
 | Monitor | 用 `gh pr checks <N> --watch` 盯 CI，用 `gh pr view <N> --json state,mergeStateStatus,reviewDecision` 看合并和 review |
 | `/watcher:xxx`、`/watcher` | `$watcher:xxx`、`$watcher:watcher` |
 | `CLAUDE.md` | `AGENTS.md` |
