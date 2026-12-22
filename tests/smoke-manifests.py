@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PLUGIN = os.path.join(ROOT, "watcher")
 SKILLS = os.path.join(PLUGIN, "skills")
 SECTION_HEADING = "## 平台对照"
-SKILL_NAMES = ("watcher", "playbook", "visual-adversary", "watcher-on", "watcher-off", "watcher-configure")
+SKILL_NAMES = ("watcher", "coding", "playbook", "visual-adversary", "watcher-on", "watcher-off", "watcher-configure")
 SWITCHES = ("watcher-on", "watcher-off", "watcher-configure")
 
 failures = []
@@ -152,7 +152,7 @@ present = [s for s in sections.values() if s]
 check("E3 the platform section is identical in every SKILL.md", len(set(present)) == 1, f"{len(set(present))} variants")
 if present:
     for wanted in ("exec_command", "apply_patch", "spawn_agent", "wait", "gh pr checks", "mergeStateStatus",
-                   "$watcher:", "AGENTS.md", "${CLAUDE_SKILL_DIR}", "联网搜索", "Claude Code"):
+                   "$watcher:", "AGENTS.md", "update_plan", "${CLAUDE_SKILL_DIR}", "联网搜索", "Claude Code"):
         check(f"E4 platform section maps {wanted!r}", wanted in present[0])
 
 # F. Direct edits outside the section
@@ -161,6 +161,13 @@ check("F1 watcher/SKILL.md no longer says 调用 Skill 工具", "调用 Skill �
 check("F2 watcher/SKILL.md no longer says CC 会话", "CC 会话" not in watcher_md)
 playbook_md = open(os.path.join(SKILLS, "playbook", "SKILL.md")).read()
 rule_line = next((l for l in playbook_md.splitlines() if l.startswith("只写流程和决策逻辑")), "")
+for name in ("playbook", "visual-adversary"):
+    check(f"F4 {name} says where the cited rules live",
+          "`/watcher:coding`" in open(os.path.join(SKILLS, name, "SKILL.md")).read())
+style = open(os.path.join(PLUGIN, "output-styles", "chinese-engineering.md")).read()
+check("F5 the output style serves both development and learning",
+      "做开发时尽快做完，学习时讲明白。" in style and "- 做开发时少讲概念，学习时把概念讲清楚。" in style
+      and "你的目标是帮用户快速把开发做完。" not in style)
 check("F3 playbook names Codex rule files and tools", "Codex" in rule_line, rule_line[:120])
 
 if failures:

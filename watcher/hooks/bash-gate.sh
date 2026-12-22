@@ -1,5 +1,5 @@
 #!/bin/bash
-# PreToolUse[Bash] 拦截器：把协作规范两条从文字约束变成工具层面拦截。
+# PreToolUse[Bash] 拦截器：把协作规范两条（全文在 watcher/skills/coding/SKILL.md）从文字约束变成工具层面拦截。
 #   4.1.3  不得在主分支 commit
 #   4.7.7  commit 标题格式（type: summary、summary ≤72 字符、无句号结尾）、禁 Co-Authored-By
 #

@@ -1,7 +1,7 @@
 ---
 name: playbook
 description: >
-  分步工作方法 — 协作规范 3.3.5 指向的那份参考。协作规范管每轮都适用的流程和决策；
+  分步工作方法 — 协作规范 3.3.5 指向的那份参考。协作规范和 `watcher:coding` 管流程和决策；
   这里放只在某一步才用得上的做法，每步一份参考文件。
   做下列事之前，先读对应那一份：调研与选型、拿实测读数或会变的状态（PR、CI、进程、端口）
   当证据或汇报、跨仓操作；拍板、写「需要确认的是」、汇报问题、写范围断言或概括原文、建任务清单、
@@ -25,13 +25,14 @@ description: >
 | Read、Edit、Write、Bash 工具 | 用 `exec_command` 读文件和跑命令，用 `apply_patch` 改文件 |
 | WebSearch、WebFetch | 联网搜索 |
 | workflow | 用 `spawn_agent` 派子代理；判对抗是否跑成，看每个子代理的 `wait` 结果都是 completed、没有报错（对应 `agents_error`、`agents_done`、`agent_count`） |
+| TaskCreate/TaskUpdate | `update_plan` |
 | Monitor | 用 `gh pr checks <N> --watch` 盯 CI，用 `gh pr view <N> --json state,mergeStateStatus,reviewDecision` 看合并和 review |
 | `/watcher:xxx`、`/watcher` | `$watcher:xxx`、`$watcher:watcher` |
 | `CLAUDE.md` | `AGENTS.md` |
 | `${CLAUDE_SKILL_DIR}` | 本 SKILL.md 所在目录的绝对路径 |
 | Skill 工具 | 读对应 skill 的 SKILL.md |
 
-协作规范定流程和裁决，这里按步骤补做法；两者冲突时以协作规范为准。
+协作规范定流程和裁决，这里按步骤补做法；两者冲突时以协作规范为准。协作规范分两处：通用规则每轮注入，编码规程和术语在 `/watcher:coding`；这里引用的条款和术语在上下文里找不到时，去那里读。
 
 只写流程和决策逻辑。语言、shell、操作系统、框架、具体命令和 API 写在项目的规则文件（Claude Code 的 `CLAUDE.md` 或它导入的 `AGENTS.md`，Codex 的 `AGENTS.md`）或项目 skill 里；git/gh 和 Claude Code、Codex 自带的工具是流程的一部分，写在这里。
 
