@@ -2,11 +2,12 @@
 
 [简体中文](./README.zh-CN.md)
 
-Orime is the plugin marketplace in this repository. Its `watcher` plugin provides collaboration rules, Git commit checks, project knowledge audits, and concise task summaries.
+Orime is the plugin marketplace in this repository. Its `watcher` plugin provides collaboration rules, coding rules that load only for project work, Git commit checks, project knowledge audits, and concise task summaries.
 
 | Feature | Codex | Claude Code |
 |---|---|---|
 | Inject collaboration rules on each prompt | UserPromptSubmit hook | UserPromptSubmit hook |
+| Load the coding rules for project work | `$watcher:coding` skill | `/watcher:coding` skill |
 | Check branches, commit titles, and attribution | PreToolUse hook | PreToolUse hook |
 | Configure and run project audits | `$watcher:…` skills | `/watcher:…` skills |
 | Summarize concrete work | Three short fields | Three short fields |
@@ -32,9 +33,20 @@ codex plugin list --marketplace orime --json
 
 Enter your project directory, start `codex`, and open `/hooks`. Review and trust the watcher hooks. Subsequent prompts receive the collaboration rules. Installation, updates, and hook approval are user operations.
 
-## 2. Task summaries
+## 2. Collaboration rules
 
-When an agent advances concrete work such as design, implementation, review, documentation, or smoke testing, its final reply includes these fields:
+The rules come in two parts:
+
+| Part | When it enters the conversation | Contents |
+|---|---|---|
+| Conversation rules | On every prompt | How to write, verify facts, ask for confirmation, and handle irreversible actions; no attribution; only the user merges PRs |
+| Coding rules, `watcher:coding` | When the agent judges that the task develops or changes a project | The pipeline from task branch to cleanup, design and implementation reviews, tests, commits, PRs, and task summaries |
+
+Project work covers code, configuration, and project documents, including design, bug fixes, tests, and PRs. Learning, questions, research, articles, notes, and sample code written for learning use the conversation rules only. The agent makes this judgment on each prompt. To load the coding rules yourself, enter `$watcher:coding` in Codex or `/watcher:coding` in Claude Code.
+
+### 2.1 Task summaries
+
+When the coding rules are loaded and an agent advances concrete work such as design, implementation, review, documentation, or smoke testing, its final reply includes these fields:
 
 | Field | Content limit |
 |---|---:|
@@ -42,7 +54,7 @@ When an agent advances concrete work such as design, implementation, review, doc
 | 当前任务的阶段 — current stage: pipeline step first, then round or status | 20 characters |
 | 工作纪律自评 — discipline self-assessment | 30 characters |
 
-The combined content limit is 70 characters. Punctuation, digits, and English letters each count as one; field labels are excluded. The self-assessment describes what happened, including any deviation and the correct procedure. Ordinary questions and discussion receive direct answers. Existing collaboration rules govern the rest of the report.
+The combined content limit is 70 characters. Punctuation, digits, and English letters each count as one; field labels are excluded. The self-assessment describes what happened, including any deviation and the correct procedure. Ordinary questions and discussion receive direct answers. The conversation rules govern the rest of the report.
 
 The agent checks formatting before sending its reply. Stop continues to follow the project's audit setting and manual-audit rules.
 
@@ -56,6 +68,7 @@ Version `0.2.0` retires the Codex WezTerm task pane. Existing installations shou
 | Run one manual audit | `$watcher:watcher` | `/watcher:watcher` |
 | Disable automatic audits | `$watcher:watcher-off` | `/watcher:watcher-off` |
 | Enable automatic audits | `$watcher:watcher-on` | `/watcher:watcher-on` |
+| Load the coding rules manually | `$watcher:coding` | `/watcher:coding` |
 | Read step-specific working methods | `$watcher:playbook` | `/watcher:playbook` |
 | Invoke visual review manually | `$watcher:visual-adversary` | `/watcher:visual-adversary` |
 
@@ -117,12 +130,12 @@ A local marketplace reads its registered directory; a GitHub marketplace reads i
 
 ## 7. Maintain and validate
 
-[announce-intent.sh](./watcher/hooks/announce-intent.sh) is the collaboration-rule source. Both clients share the rules, commit guard, and Stop implementation. [codex-hooks.json](./watcher/hooks/codex-hooks.json) connects the Codex hooks.
+[announce-intent.sh](./watcher/hooks/announce-intent.sh) holds the conversation rules, and [the coding skill](./watcher/skills/coding/SKILL.md) holds the coding rules. The two share one clause numbering. Both clients share the rules, commit guard, and Stop implementation. [codex-hooks.json](./watcher/hooks/codex-hooks.json) connects the Codex hooks.
 
 | Directory | Contents |
 |---|---|
-| `watcher/hooks/` | Rules, commit guard, Stop, and platform hook configurations |
-| `watcher/skills/` | Audits, configuration, switches, playbook, and visual review |
+| `watcher/hooks/` | Conversation rules, commit guard, Stop, and platform hook configurations |
+| `watcher/skills/` | Coding rules, audits, configuration, switches, playbook, and visual review |
 | `watcher/output-styles/` | Claude Code Chinese output style |
 | `tests/` | Size checks and supported-feature smoke/parser tests |
 | `docs/` | Usage, design, and validation records; retired pane materials have archive notices |
@@ -135,6 +148,6 @@ python3 tests/smoke-announce.py
 python3 tests/smoke-manifests.py
 ```
 
-The project measures complete stdout against a 9500 UTF-16-unit gate, leaving room below Claude Code's 10000-character per-output cap. Execution failures fail the check. Changes to visual-review scripts also require `python3 tests/smoke-visual-adversary.py`.
+The per-prompt output for each client must stay within 2000 UTF-16 units; `tests/check-size.sh` measures complete stdout. Execution failures fail the check. Changes to visual-review scripts also require `python3 tests/smoke-visual-adversary.py`.
 
 [Changelog](./CHANGELOG.md) · [Codex guide, Chinese](./docs/codex-usage.zh-CN.md) · [MIT license](./LICENSE)

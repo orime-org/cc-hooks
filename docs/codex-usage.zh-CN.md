@@ -15,7 +15,7 @@ watcher 为官方 Codex 提供协作规范、提交检查和项目审计。`0.2.
 
 本地市场安装和更新见[中文 README 第 6 节](../README.zh-CN.md#6-使用本地源码)。本地市场先更新实际源码目录，再刷新安装缓存。
 
-在新启动或恢复的 Codex 会话中打开 `/hooks`，检查并信任 watcher 的定义；更新后需要重新审核时，仍通过 `/hooks` 完成。随后消息会收到协作规范。原项目继续工作可执行 `codex resume` 并选择原会话。
+在新启动或恢复的 Codex 会话中打开 `/hooks`，检查并信任 watcher 的定义；更新后需要重新审核时，仍通过 `/hooks` 完成。随后每条消息会收到协作规范的通用规则。Agent 判断任务是开发或修改项目时，再读 `watcher:coding` 里的编码规程；也可以输入 `$watcher:coding` 手动读取。两部分的分工见[中文 README 第 2 节](../README.zh-CN.md#2-协作规范)。原项目继续工作可执行 `codex resume` 并选择原会话。
 
 安装、更新、授权及正式配置由用户执行。使用官方 Codex 的正常运行和升级方式。
 
@@ -29,9 +29,9 @@ watcher 为官方 Codex 提供协作规范、提交检查和项目审计。`0.2.
 
 正文合计最多 70 字，标点、数字和英文字母各计 1 字，字段名不计。
 
-本轮实际推进设计、实现、审查、文档同步、smoke 等具体工作时，收尾补充三项。普通问答和讨论直接回答；按本轮实际工作判断。其他汇报遵循已有协作规范。
+三项收尾写在编码规程里，Agent 读过后执行。本轮实际推进设计、实现、审查、文档同步、smoke 等具体工作时，收尾补充三项。普通问答和讨论直接回答；按本轮实际工作判断。其他汇报遵循已有协作规范。
 
-UserPromptSubmit hook 在消息提交时送达规则。Agent 在发送前自行核对格式及长度，Stop 按项目的审计开关处理。任务规划继续使用 Codex 原生 `update_plan`。
+Agent 在发送前自行核对格式及长度，Stop 按项目的审计开关处理。任务规划继续使用 Codex 原生 `update_plan`。
 
 ## 3. 移除已有 WezTerm 任务面板
 
@@ -87,6 +87,6 @@ dofile("/absolute/path/to/plugin-data/task-panel-integration/loader.lua")
 
 ## 5. 验证记录与维护
 
-本轮已验证两个客户端的规则注入、保留 hook 和提交检查，以及真实官方 Codex 的 smoke 收尾和普通问答。独立 WezTerm 窗口验证了移除托管区段、重载、q 退出及父窗格保留，见[实现验证记录](./round-summary-panel-retirement-validation.md)。
+`0.2.0` 发布时验证了两个客户端的规则注入、保留 hook 和提交检查，以及真实官方 Codex 的 smoke 收尾和普通问答。独立 WezTerm 窗口验证了移除托管区段、重载、q 退出及父窗格保留，见[实现验证记录](./round-summary-panel-retirement-validation.md)。`0.3.0` 用真实会话验证了编码规程按需读取，结果见[设计文档第 6 节](./on-demand-coding-rules-design.md#6-验证结果)。
 
 CLI 和 hook 字段变化时，依据实际报错、官方能力及验证结果适配。历史面板设计与 demo 留有退役标记，当前使用以本指南和 README 为准。
