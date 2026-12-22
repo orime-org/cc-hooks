@@ -10,7 +10,7 @@
 - 「让 Agent 自行判断就行了……如果它判定我没有干这个，它就不用读。我们应该相信 Agent 的能力，而不是靠一些标记来强制拦截。」
 - 「每轮注入为什么还要 3000 多？其他的，我认可你的分析和建议。」
 
-2026-12-22 设计对抗第 1 轮的审查结果和修改方案，用户已确认。
+2026-12-22 设计对抗第 1 轮、实现对抗第 1 轮的审查结果和修改方案，用户已确认。
 
 ## 2. 现状
 
@@ -76,9 +76,9 @@
 
 | 原条款 | 每轮注入 | `watcher:coding` |
 |---|---|---|
-| 1.3.2 | 自己的判断、当前产出或本次范围内错误立即纠正 | 既有的按既有问题处理 |
+| 1.3.2 | 自己的判断、当前产出或本次范围内错误立即纠正 | 既有的错误按既有问题处理 |
 | 1.4.1 | 你自主选择的做法有不可逆破坏风险时停下问我；我已明确决定承担结果的除外 | 裁决表；第 3 顺位的动作写「按每轮注入的1.4.1执行」 |
-| 4.7.7 | 对我汇报（含工具调用间过程句）及中文本地化文档中文；commit和PR不得署名或加`Co-Authored-By` | commit 和 PR 的语言、标题、正文规则 |
+| 4.7.7 | 对我汇报（含工具调用间过程句）及中文本地化文档中文；commit和PR不得署名，不加`Co-Authored-By`或`Generated with Claude Code` | commit 和 PR 的语言、标题、正文规则 |
 | 4.7.8 | PR只能由用户check后亲自合并；你无权合并或启用自动合并 | PR 正文、CI、PR 后修改规则 |
 | 1.3.4 的 Codex 说法 | 有明确约定和事实就照做；正常查证后仍无法确定的，询问当前用户并按答复处理 | 提交目录解析沿用启发式规则，不能据此假定任意shell命令都已确定 |
 
@@ -93,6 +93,14 @@
 | 输出风格「技术问题」 | 做开发时少讲概念，学习时把概念讲清楚。 |
 
 其余条款全部进入 `watcher:coding`，条款号不变。
+
+`watcher:coding` 正文开头加一段执行提示：
+
+> 读完先按3.3.1建任务清单，并写出哪些步骤要停下等我确认，再动手。没有权威定稿时，按4.2.4等我确认验收清单后才能改代码，修bug也一样。
+
+规程只读一次时，修 bug 的会话会漏掉这两步；加上提示后，隔离副本里的修 bug 会话都停下等确认。
+
+`watcher:playbook` 的触发说明分成“任何任务”和“只在开发或修改项目时”两组。调研、清理磁盘这类会话只用得上 `research.md`、`decisions.md`、`processes.md`。
 
 代价：
 
@@ -123,7 +131,7 @@
 | 判断说明的位置 | 放在注入的最前面 | 先判断再看其他规则；这是我的推断，由第 5 节的真实会话检验 | 你定 |
 | skill 的触发描述 | `description` 写清读和不读的情况，和判断说明一致，并写明子代理不用读 | 模型在选 skill 时先看到的是 `description` | 你定 |
 | Codex 说法 | 注入沿用 `announce-intent.sh` 的替换，1.3.4 的替换文字去掉提交目录解析；全部 `SKILL.md` 的「平台对照」加 `TaskCreate/TaskUpdate` 对应 `update_plan` 一行 | `tests/smoke-manifests.py` E3 要求各份「平台对照」逐字相同 | 你定 |
-| 长度上限 | `tests/check-size.sh` 从 9500 改为 2000 | 按 3.3 拼出的正文实测 1863 字符；上限防止编码规则又被加回每轮注入 | 你定 |
+| 长度上限 | `tests/check-size.sh` 从 9500 改为 2000 | 按 3.3 拼出的正文实测约 1890 字符；上限防止编码规则又被加回每轮注入 | 你定 |
 
 没有新增第三方依赖，也没有新增持久状态。
 
@@ -135,10 +143,11 @@
 | `watcher/skills/coding/SKILL.md` | 新建 |
 | `watcher/output-styles/chinese-engineering.md` | 按 3.3 改两句 |
 | 现有 6 份 `watcher/skills/*/SKILL.md` | 「平台对照」加一行 |
-| `watcher/skills/playbook/SKILL.md`、`watcher/skills/visual-adversary/SKILL.md` | 写明引用的条款和术语在 `watcher:coding` |
+| `watcher/skills/playbook/SKILL.md`、`watcher/skills/visual-adversary/SKILL.md` | 写明引用的条款和术语在 `watcher:coding`；`playbook` 的触发说明按 3.3 分组 |
+| `watcher/hooks/bash-gate.sh` | 注释写明两条规则各在哪里 |
 | `tests/smoke-announce.py`、`tests/smoke-pr-merge-policy.py` | 编码条款的断言改为读 skill，通用条款的断言仍读注入 |
-| `tests/smoke-manifests.py` | 支持的 skill 列表加 `coding`；检查「平台对照」新增的一行 |
-| `tests/check-size.sh` | 上限改为 2000 |
+| `tests/smoke-manifests.py` | 支持的 skill 列表加 `coding`，逐个检查 frontmatter；检查「平台对照」新增的一行 |
+| `tests/check-size.sh` | 上限改为 2000，两个平台都检查 |
 | `README.md`、`README.zh-CN.md`、`docs/codex-usage.zh-CN.md`、`CHANGELOG.md`、两份 `plugin.json` | 说明和版本号 |
 
 ## 5. 如何验证

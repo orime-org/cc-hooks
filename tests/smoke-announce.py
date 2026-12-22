@@ -161,7 +161,7 @@ check("J3 the coding skill holds exactly the rest", set(moved) == wanted_moved,
       f"extra={sorted(set(moved) - wanted_moved)} missing={sorted(wanted_moved - set(moved))}")
 for number in sorted(SPLIT):
     a, b = injected.get(number, ""), moved.get(number, "")
-    check(f"J4 the two halves of {number} say different things", bool(a) and bool(b) and a not in b and b not in a)
+    check(f"J4 the two halves of {number} say different things", bool(a) and bool(b) and not set(filter(None, re.split("[。；，]", a))) & set(re.split("[。；，]", b)))
 
 # K. The rules that cannot be undone, or that stop the coding rules from loading, reach every conversation.
 for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
@@ -178,11 +178,20 @@ for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
 # L. The coding skill states who runs it and what Codex adds.
 frontmatter = coding.split("---\n")[1] if coding.startswith("---\n") else ""
 check("L1 the description names when to read it",
-      all(w in frontmatter for w in ("代码", "配置", "项目文档", "学习", "不用读")), frontmatter[:200])
+      "要开发或修改项目（代码、配置、项目文档，含设计、修bug、写测试、提PR）时，第一次动手前读" in frontmatter
+      and "学习、提问、调研、写文章、记笔记，以及为学习写的示例代码，不用读。" in frontmatter, frontmatter[:200])
 check("L2 the description keeps subagents out", "子代理不用读" in frontmatter)
 check("L3 the body keeps subagents out", "只由主会话执行" in coding)
 check("L4 the coding skill carries the Codex commit-directory note",
       "提交目录解析沿用启发式规则，不能据此假定任意shell命令都已确定" in coding)
+check("L5 the coding skill opens with the task list and the stops that wait for the user",
+      "读完先按3.3.1建任务清单，并写出哪些步骤要停下等我确认，再动手。" in coding
+      and "没有权威定稿时，按4.2.4等我确认验收清单后才能改代码，修bug也一样。" in coding)
+for gate in ("设计或修改前让我确认", "我确认审查结果和方案后才能改设计", "由我决定重跑设计对抗",
+             "我确认审查结果和方案后才能改代码", "由我决定重跑实现对抗"):
+    check(f"L6 the coding skill keeps the user gate {gate!r}", gate in coding)
+check("L7 the coding skill names the clauses split across both places",
+      f"{'、'.join(sorted(SPLIT))} 各分一半在两处" in coding)
 
 # H. A temporary file that cannot be created must fail the size gate.
 # macOS mktemp prefers _CS_DARWIN_USER_TEMP_DIR over TMPDIR, so a failing mktemp

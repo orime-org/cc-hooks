@@ -104,7 +104,7 @@ with open(os.path.join(PLUGIN, "hooks", "hooks.json")) as f:
 
 # D. Switch commands live as skills
 check("D1 commands/ is gone", not os.path.exists(os.path.join(PLUGIN, "commands")))
-for name in SWITCHES:
+for name in SKILL_NAMES:
     path = os.path.join(SKILLS, name, "SKILL.md")
     text = open(path).read() if os.path.isfile(path) else ""
     fm = frontmatter(text)
@@ -112,6 +112,7 @@ for name in SWITCHES:
     check(f"D3 {name} frontmatter name matches its dir", re.search(rf"^name: {name}$", fm, re.M) is not None, fm[:80])
     check(f"D4 {name} has a description", re.search(r"^description: \S", fm, re.M) is not None, fm[:80])
     check(f"D5 {name} drops `command: true`", "command: true" not in fm)
+    check(f"D14 {name} can be loaded by the model", "disable-model-invocation: true" not in fm)
 
 configure = os.path.join(SKILLS, "watcher-configure", "SKILL.md")
 text = open(configure).read() if os.path.isfile(configure) else ""
@@ -168,6 +169,11 @@ style = open(os.path.join(PLUGIN, "output-styles", "chinese-engineering.md")).re
 check("F5 the output style serves both development and learning",
       "做开发时尽快做完，学习时讲明白。" in style and "- 做开发时少讲概念，学习时把概念讲清楚。" in style
       and "你的目标是帮用户快速把开发做完。" not in style)
+playbook_fm = frontmatter(open(os.path.join(SKILLS, "playbook", "SKILL.md")).read())
+general, _, project_only = playbook_fm.partition("只在开发或修改项目时：")
+check("F6 playbook keeps workflow steps to project work",
+      all(w in project_only and w not in general for w in ("对抗", "定类", "同步文档", "commit"))
+      and all(w in general for w in ("调研与选型", "拍板", "清进程")))
 check("F3 playbook names Codex rule files and tools", "Codex" in rule_line, rule_line[:120])
 
 if failures:
