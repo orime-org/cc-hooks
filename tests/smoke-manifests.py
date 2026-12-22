@@ -173,7 +173,7 @@ playbook_fm = frontmatter(open(os.path.join(SKILLS, "playbook", "SKILL.md")).rea
 general, _, project_only = playbook_fm.partition("只在开发或修改项目时：")
 check("F6 playbook keeps workflow steps to project work",
       all(w in project_only and w not in general for w in ("对抗", "定类", "同步文档", "commit"))
-      and all(w in general for w in ("调研与选型", "拍板", "清进程")))
+      and all(w in general for w in ("调研与选型", "拍板", "清进程", "整理类待办被提醒满 3 轮")))
 check("F3 playbook names Codex rule files and tools", "Codex" in rule_line, rule_line[:120])
 
 if failures:

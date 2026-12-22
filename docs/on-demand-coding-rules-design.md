@@ -102,7 +102,7 @@
 
 规程只读一次时，修 bug 的会话会漏掉这两步；加上提示后，隔离副本里的修 bug 会话都停下等确认。
 
-`watcher:playbook` 的触发说明分成“任何任务”和“只在开发或修改项目时”两组。调研、清理磁盘这类会话只用得上 `research.md`、`decisions.md`、`processes.md`。
+`watcher:playbook` 的触发说明分成“任何任务”和“只在开发或修改项目时”两组。调研、清理磁盘这类会话只用得上 `research.md`、`decisions.md`、`processes.md`；项目审计会用到 `classification.md` 第 10 节，它对任何会话都适用。
 
 代价：
 
