@@ -156,6 +156,6 @@ python3 tests/smoke-announce.py
 python3 tests/smoke-manifests.py
 ```
 
-两个客户端每轮注入的上限都是 2000 UTF-16 单元，`tests/check-size.sh` 测量完整 stdout。执行失败时检查返回失败。视觉审查脚本改动另运行 `python3 tests/smoke-visual-adversary.py`。
+通用规则在两个客户端的上限都是 2000 UTF-16 单元，由 `tests/check-size.sh` 测量。Codex 里上一轮 Stop hook 的状态文字可能接在规则后面，不计入上限。执行失败时检查返回失败。视觉审查脚本改动另运行 `python3 tests/smoke-visual-adversary.py`。
 
 [更新记录](./CHANGELOG.md) · [Codex 使用指南](./docs/codex-usage.zh-CN.md) · [MIT 许可证](./LICENSE)

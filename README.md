@@ -148,6 +148,6 @@ python3 tests/smoke-announce.py
 python3 tests/smoke-manifests.py
 ```
 
-The per-prompt output for each client must stay within 2000 UTF-16 units; `tests/check-size.sh` measures complete stdout. Execution failures fail the check. Changes to visual-review scripts also require `python3 tests/smoke-visual-adversary.py`.
+The conversation rules must stay within 2000 UTF-16 units for each client; `tests/check-size.sh` measures them. In Codex, the previous Stop hook's status text can follow the rules and is not counted. Execution failures fail the check. Changes to visual-review scripts also require `python3 tests/smoke-visual-adversary.py`.
 
 [Changelog](./CHANGELOG.md) · [Codex guide, Chinese](./docs/codex-usage.zh-CN.md) · [MIT license](./LICENSE)
