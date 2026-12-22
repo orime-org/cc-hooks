@@ -170,7 +170,7 @@ for platform, output in (("Claude Code", cc.stdout), ("Codex", cx)):
           and "学习、提问、调研、写文章、记笔记，以及为学习写的示例代码，不用读。" in output)
     check(f"K2 {platform} asks before irreversible actions",
           "你自主选择的做法有不可逆破坏风险时停下问我；我已明确决定承担结果的除外。" in output)
-    check(f"K3 {platform} never adds attribution", "commit和PR不得署名或加`Co-Authored-By`" in output)
+    check(f"K3 {platform} never adds attribution", "commit和PR不得署名，不加`Co-Authored-By`或`Generated with Claude Code`。" in output)
     check(f"K4 {platform} may contrast and explain when teaching", "讲解知识时可以对比、说明原因。" in output)
     for coding_only in ("流水线", "对抗", "承诺", "任务收尾", "验收清单"):
         check(f"K5 {platform} injection has no {coding_only!r}", coding_only not in output)
